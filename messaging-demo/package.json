@@ -1,0 +1,12 @@
+{
+  "name": "th2-pitchos-messaging-demo",
+  "version": "1.0.0",
+  "description": "TH2 Bai 4.3 - RabbitMQ Async Messaging Demo (BookingCreated -> Notification Service)",
+  "scripts": {
+    "producer": "node producer.js",
+    "consumer": "node consumer.js"
+  },
+  "dependencies": {
+    "amqplib": "^0.10.4"
+  }
+}
