@@ -1,0 +1,12 @@
+{
+  "name": "th2-booking-service-express",
+  "version": "1.0.0",
+  "description": "TH2 Bai 3 - PitchOS Booking Service (Node.js + Express Consumer calling Spring Boot Pitch Service)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}

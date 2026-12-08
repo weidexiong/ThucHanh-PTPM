@@ -1,0 +1,89 @@
+package com.pitchos.th2.pitch.controller;
+
+import com.pitchos.th2.pitch.model.Pitch;
+import com.pitchos.th2.pitch.model.PitchDtos.PageResponse;
+import com.pitchos.th2.pitch.model.PitchDtos.PitchPatchRequest;
+import com.pitchos.th2.pitch.service.PitchStoreService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.math.BigDecimal;
+import java.net.URI;
+
+@RestController
+@RequestMapping("/api/v1/pitches")
+@Tag(name = "Pitch API v1", description = "CRUD, PATCH, Search, Filter, Sort, Pagination cho san bong PitchOS")
+public class PitchController {
+    private static final Logger log = LoggerFactory.getLogger(PitchController.class);
+    private final PitchStoreService pitchStoreService;
+
+    public PitchController(PitchStoreService pitchStoreService) {
+        this.pitchStoreService = pitchStoreService;
+    }
+
+    @GetMapping
+    @Operation(summary = "Lay danh sach san bong (ho tro Search, Filter, Sort, Pagination)")
+    public ResponseEntity<PageResponse<Pitch>> searchPitches(
+            @RequestParam(required = false) String name,
+            @RequestParam(required = false) String pitchType,
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) BigDecimal minPrice,
+            @RequestParam(required = false) BigDecimal maxPrice,
+            @RequestParam(defaultValue = "id,asc") String sort,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        return ResponseEntity.ok(
+                pitchStoreService.search(name, pitchType, status, minPrice, maxPrice, sort, page, size));
+    }
+
+    @GetMapping("/{id}")
+    @Operation(summary = "Lay chi tiet 1 san bong theo ID (co ?delayMs= cho demo Timeout TH2)")
+    public ResponseEntity<Pitch> getById(
+            @PathVariable Long id,
+            @RequestParam(name = "delayMs", defaultValue = "0") long delayMs) {
+
+        if (delayMs > 0) {
+            long capped = Math.min(delayMs, 15000L);
+            log.warn("[TH2 DEMO TIMEOUT] Pitch Service gia lap phan hoi cham {} ms cho pitchId={}", capped, id);
+            try {
+                Thread.sleep(capped);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }
+        return ResponseEntity.ok(pitchStoreService.getByIdOrThrow(id));
+    }
+
+    @PostMapping
+    @Operation(summary = "Tao moi san bong (201 Created + Location header; 400 Validation; 409 trung ten)")
+    public ResponseEntity<Pitch> create(@Valid @RequestBody Pitch pitch) {
+        Pitch created = pitchStoreService.create(pitch);
+        return ResponseEntity
+                .created(URI.create("/api/v1/pitches/" + created.getId()))
+                .body(created);
+    }
+
+    @PutMapping("/{id}")
+    @Operation(summary = "Cap nhat toan bo thong tin san bong (PUT - idempotent)")
+    public ResponseEntity<Pitch> update(@PathVariable Long id, @Valid @RequestBody Pitch pitch) {
+        return ResponseEntity.ok(pitchStoreService.update(id, pitch));
+    }
+
+    @PatchMapping("/{id}")
+    @Operation(summary = "Cap nhat mot phan thong tin san bong (PATCH - vi du doi trang thai/gia)")
+    public ResponseEntity<Pitch> patch(@PathVariable Long id, @Valid @RequestBody PitchPatchRequest request) {
+        return ResponseEntity.ok(pitchStoreService.patch(id, request));
+    }
+
+    @DeleteMapping("/{id}")
+    @Operation(summary = "Xoa san bong (204 No Content; 404 neu khong ton tai)")
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
+        pitchStoreService.delete(id);
+        return ResponseEntity.noContent().build();
+    }
+}

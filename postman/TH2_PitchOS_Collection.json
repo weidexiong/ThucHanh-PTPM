@@ -1,0 +1,82 @@
+{
+  "info": {
+    "name": "PitchOS - TH2 Service-to-Service Communication",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Provider - GET All Pitches (:8082)",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8082/api/v1/pitches"
+      }
+    },
+    {
+      "name": "2. Provider - GET Pitch by ID=1 (:8082)",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8082/api/v1/pitches/1"
+      }
+    },
+    {
+      "name": "3. Bai 2 - Spring Boot Booking OK (201) (:8083)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"userId\": 3,\n  \"pitchId\": 1,\n  \"startTime\": \"2026-10-27T18:00:00\",\n  \"endTime\": \"2026-10-27T19:30:00\"\n}"
+        },
+        "url": "http://localhost:8083/api/v1/bookings"
+      }
+    },
+    {
+      "name": "4. Bai 3 - Express Booking OK (201) (:8084)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"userId\": 3,\n  \"pitchId\": 2,\n  \"startTime\": \"2026-10-28T18:00:00\",\n  \"endTime\": \"2026-10-28T20:00:00\"\n}"
+        },
+        "url": "http://localhost:8084/api/v1/bookings"
+      }
+    },
+    {
+      "name": "5. Bai 4.1 - Pitch Not Found (404) (:8083)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"userId\": 3,\n  \"pitchId\": 9999,\n  \"startTime\": \"2026-10-29T18:00:00\",\n  \"endTime\": \"2026-10-29T19:00:00\"\n}"
+        },
+        "url": "http://localhost:8083/api/v1/bookings"
+      }
+    },
+    {
+      "name": "6. Bai 4.1 - Pitch Maintenance (400) (:8083)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"userId\": 3,\n  \"pitchId\": 4,\n  \"startTime\": \"2026-10-29T18:00:00\",\n  \"endTime\": \"2026-10-29T19:00:00\"\n}"
+        },
+        "url": "http://localhost:8083/api/v1/bookings"
+      }
+    },
+    {
+      "name": "7. Bai 4.2 - Timeout 3s vs Delay 5s (504) (:8083)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"userId\": 3,\n  \"pitchId\": 1,\n  \"startTime\": \"2026-10-30T18:00:00\",\n  \"endTime\": \"2026-10-30T19:00:00\"\n}"
+        },
+        "url": "http://localhost:8083/api/v1/bookings?delayMs=5000"
+      }
+    }
+  ]
+}

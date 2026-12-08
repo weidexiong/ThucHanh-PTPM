@@ -1,0 +1,13 @@
+com\pitchos\th2\pitch\exception\GlobalExceptionHandler$DuplicatePitchException.class
+com\pitchos\th2\pitch\controller\PitchController.class
+com\pitchos\th2\pitch\controller\PitchV2Controller.class
+com\pitchos\th2\pitch\PitchServiceApplication.class
+com\pitchos\th2\pitch\exception\GlobalExceptionHandler$PitchNotFoundException.class
+com\pitchos\th2\pitch\model\PitchDtos$PitchPatchRequest.class
+com\pitchos\th2\pitch\service\PitchStoreService.class
+com\pitchos\th2\pitch\model\PitchDtos$PitchV2Response.class
+com\pitchos\th2\pitch\exception\GlobalExceptionHandler.class
+com\pitchos\th2\pitch\model\Pitch.class
+com\pitchos\th2\pitch\model\PitchDtos.class
+com\pitchos\th2\pitch\config\OpenApiConfig.class
+com\pitchos\th2\pitch\model\PitchDtos$PageResponse.class
