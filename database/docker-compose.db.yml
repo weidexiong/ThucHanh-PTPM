@@ -1,0 +1,28 @@
+version: "3.8"
+
+services:
+  mysql-th4-pitch:
+    image: mysql:8.0
+    container_name: pitchos-th4-mysql-pitch
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_PASSWORD:-123456}
+      MYSQL_DATABASE: pitchos_th4_pitch_db
+    ports:
+      - "3318:3306"
+    volumes:
+      - th4_pitch_data:/var/lib/mysql
+
+  mysql-th4-booking:
+    image: mysql:8.0
+    container_name: pitchos-th4-mysql-booking
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_PASSWORD:-123456}
+      MYSQL_DATABASE: pitchos_th4_booking_db
+    ports:
+      - "3319:3306"
+    volumes:
+      - th4_booking_data:/var/lib/mysql
+
+volumes:
+  th4_pitch_data:
+  th4_booking_data:
