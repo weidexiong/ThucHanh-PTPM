@@ -60,6 +60,9 @@ public class BookingModels {
         private LocalDateTime endTime;
         private BigDecimal totalPrice;
         private String status;
+        private String idempotencyKey;
+        private Long paymentId;
+        private String transactionCode;
         private LocalDateTime createdAt;
 
         public Long getId() { return id; }
@@ -78,7 +81,32 @@ public class BookingModels {
         public void setTotalPrice(BigDecimal totalPrice) { this.totalPrice = totalPrice; }
         public String getStatus() { return status; }
         public void setStatus(String status) { this.status = status; }
+        public String getIdempotencyKey() { return idempotencyKey; }
+        public void setIdempotencyKey(String idempotencyKey) { this.idempotencyKey = idempotencyKey; }
+        public Long getPaymentId() { return paymentId; }
+        public void setPaymentId(Long paymentId) { this.paymentId = paymentId; }
+        public String getTransactionCode() { return transactionCode; }
+        public void setTransactionCode(String transactionCode) { this.transactionCode = transactionCode; }
         public LocalDateTime getCreatedAt() { return createdAt; }
         public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+    }
+
+    public static class PaymentResponseDTO {
+        private Long paymentId;
+        private Long bookingId;
+        private String status;
+        private String transactionCode;
+        private String message;
+
+        public Long getPaymentId() { return paymentId; }
+        public void setPaymentId(Long paymentId) { this.paymentId = paymentId; }
+        public Long getBookingId() { return bookingId; }
+        public void setBookingId(Long bookingId) { this.bookingId = bookingId; }
+        public String getStatus() { return status; }
+        public void setStatus(String status) { this.status = status; }
+        public String getTransactionCode() { return transactionCode; }
+        public void setTransactionCode(String transactionCode) { this.transactionCode = transactionCode; }
+        public String getMessage() { return message; }
+        public void setMessage(String message) { this.message = message; }
     }
 }
