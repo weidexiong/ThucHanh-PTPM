@@ -81,3 +81,59 @@ npm run consumer
 npm run producer
 ```
 Truy cập giao diện quản trị RabbitMQ tại `http://localhost:15672` (tài khoản `guest` / `guest`).
+
+---
+
+## 4. Phần nâng cấp Buổi thực hành 3 (RESTful API nâng cao)
+
+Xem báo cáo phân tích đầy đủ tại [BAO_CAO_TH3.md](file:///c:/Users/viduc/Downloads/PTPM/th2/BAO_CAO_TH3.md) và import Postman [TH3_PitchOS_Advanced_REST_Collection.json](file:///c:/Users/viduc/Downloads/PTPM/th2/postman/TH3_PitchOS_Advanced_REST_Collection.json).
+
+- **Swagger UI (OpenAPI):**
+  - Pitch Service: `http://localhost:8082/swagger-ui.html`
+  - Booking Service: `http://localhost:8083/swagger-ui.html`
+- **Search + Filter + Sort + Pagination:**
+  ```powershell
+  curl.exe "http://localhost:8082/api/v1/pitches?name=San&pitchType=san_5&status=hoat_dong&sort=pricePerHour,asc&page=0&size=5"
+  ```
+- **PATCH cập nhật một phần:**
+  ```powershell
+  curl.exe -X PATCH http://localhost:8082/api/v1/pitches/1 -H "Content-Type: application/json" -d "{\"pricePerHour\":310000.00}"
+  ```
+- **API Versioning v2 + HATEOAS (`_links`):**
+  ```powershell
+  curl.exe http://localhost:8082/api/v2/pitches/1
+  ```
+- **Nested Resource (Challenge 1) & Filter Bookings (Challenge 2):**
+  ```powershell
+  curl.exe "http://localhost:8083/api/v1/pitches/1/bookings"
+  curl.exe "http://localhost:8083/api/v1/bookings?status=cho_duyet&date=2026-10-27"
+  ```
+
+---
+
+## 5. Phần nâng cấp Buổi thực hành 4 (Spring Data JPA, Database-per-Service & `@Transactional`)
+
+Xem tài liệu thiết kế đầy đủ 10 mục cho Bài tập lớn tại [data-and-service-design.md](file:///c:/Users/viduc/Downloads/PTPM/th2/data-and-service-design.md).
+
+### Cách chạy 1 — Dùng 2 MySQL độc lập qua Docker (`3318` & `3319`):
+```powershell
+docker compose -f th2\database\docker-compose.db.yml up -d
+# Terminal 1:
+cd th2\pitch-service; mvn spring-boot:run
+# Terminal 2:
+cd th2\booking-service-springboot; mvn spring-boot:run
+```
+Kiểm chứng dữ liệu thực trong 2 MySQL tách biệt:
+```powershell
+docker exec -e MYSQL_PWD=123456 pitchos-th4-mysql-pitch mysql -uroot -e "SELECT id, name, price_per_hour, status FROM pitchos_th4_pitch_db.pitches;"
+docker exec -e MYSQL_PWD=123456 pitchos-th4-mysql-booking mysql -uroot -e "SELECT id, user_id, pitch_id, total_price, status FROM pitchos_th4_booking_db.bookings;"
+```
+
+### Cách chạy 2 — Chạy nhanh không cần MySQL (profile `h2` MySQL-mode):
+```powershell
+cd th2\pitch-service; mvn spring-boot:run "-Dspring-boot.run.profiles=h2"
+cd th2\booking-service-springboot; mvn spring-boot:run "-Dspring-boot.run.profiles=h2"
+```
+
+### Demo `@Transactional` Rollback (Bài 4 Bước 3):
+Gửi `POST http://localhost:8083/api/v1/bookings?simulateRollback=true` → hệ thống giả lập lỗi ngay sau khi `save(booking)` → kiểm tra lại bảng `bookings` thấy **0 dòng mới** (đã rollback hoàn toàn).

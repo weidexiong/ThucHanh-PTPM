@@ -1,0 +1,126 @@
+{
+  "info": {
+    "name": "PitchOS - TH9-10 Full Testing, Monitoring & Communication Suite",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "KB1 & KB7 - Happy Path + Correlation ID",
+      "item": [
+        {
+          "name": "1. Login user01 (Get JWT)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Correlation-ID", "value": "trace-kb1-001" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"username\":\"user01\",\"password\":\"DemoPassword123!\"}" },
+            "url": "http://localhost:8081/api/v1/auth/login"
+          }
+        },
+        {
+          "name": "2. Create Booking (Booking -> Pitch) with X-Correlation-ID & Idempotency-Key",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{USER01_TOKEN}}" },
+              { "key": "X-Correlation-ID", "value": "trace-kb1-002" },
+              { "key": "Idempotency-Key", "value": "idem-kb5-001" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"userId\":1,\"pitchId\":1,\"startTime\":\"2026-12-01T18:00:00\",\"endTime\":\"2026-12-01T19:30:00\"}"
+            },
+            "url": "http://localhost:8083/api/v1/bookings"
+          }
+        }
+      ]
+    },
+    {
+      "name": "KB2 - Provider Business Errors (404 / 400)",
+      "item": [
+        {
+          "name": "3. Pitch Not Found (404)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{USER01_TOKEN}}" },
+              { "key": "X-Correlation-ID", "value": "trace-kb2-404" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"userId\":1,\"pitchId\":999999,\"startTime\":\"2026-12-01T18:00:00\",\"endTime\":\"2026-12-01T19:00:00\"}"
+            },
+            "url": "http://localhost:8083/api/v1/bookings"
+          }
+        },
+        {
+          "name": "4. Pitch Maintenance bao_tri (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{USER01_TOKEN}}" },
+              { "key": "X-Correlation-ID", "value": "trace-kb2-400" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"userId\":1,\"pitchId\":4,\"startTime\":\"2026-12-01T18:00:00\",\"endTime\":\"2026-12-01T19:00:00\"}"
+            },
+            "url": "http://localhost:8083/api/v1/bookings"
+          }
+        }
+      ]
+    },
+    {
+      "name": "KB4 & KB5 - Slow Provider Timeout & Duplicate Request",
+      "item": [
+        {
+          "name": "5. KB4 - Slow Provider 5s > Timeout 3s (504)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{USER01_TOKEN}}" },
+              { "key": "X-Correlation-ID", "value": "trace-kb4-timeout" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"userId\":1,\"pitchId\":1,\"startTime\":\"2026-12-02T18:00:00\",\"endTime\":\"2026-12-02T19:00:00\"}"
+            },
+            "url": "http://localhost:8083/api/v1/bookings?delayMs=5000"
+          }
+        },
+        {
+          "name": "6. KB5 - Replay Duplicate Request Same Idempotency-Key (200 Replayed)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{USER01_TOKEN}}" },
+              { "key": "X-Correlation-ID", "value": "trace-kb5-replay" },
+              { "key": "Idempotency-Key", "value": "idem-kb5-001" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"userId\":1,\"pitchId\":1,\"startTime\":\"2026-12-01T18:00:00\",\"endTime\":\"2026-12-01T19:30:00\"}"
+            },
+            "url": "http://localhost:8083/api/v1/bookings"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Monitoring - Actuator Probes & Metrics",
+      "item": [
+        { "name": "7. Booking Liveness (200 UP)", "request": { "method": "GET", "url": "http://localhost:8083/actuator/health/liveness" } },
+        { "name": "8. Booking Readiness (200 UP / 503 DB Down)", "request": { "method": "GET", "url": "http://localhost:8083/actuator/health/readiness" } },
+        { "name": "9. Booking Metrics http.server.requests", "request": { "method": "GET", "url": "http://localhost:8083/actuator/metrics/http.server.requests" } },
+        { "name": "10. Security Check - /actuator/env Blocked (4xx)", "request": { "method": "GET", "url": "http://localhost:8083/actuator/env" } }
+      ]
+    }
+  ]
+}
