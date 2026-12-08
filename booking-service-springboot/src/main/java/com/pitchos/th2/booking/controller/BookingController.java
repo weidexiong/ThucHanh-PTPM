@@ -2,20 +2,25 @@ package com.pitchos.th2.booking.controller;
 
 import com.pitchos.th2.booking.model.BookingModels.BookingRecord;
 import com.pitchos.th2.booking.model.BookingModels.CreateBookingRequest;
+import com.pitchos.th2.booking.security.BookingSecurityConfig.AuthenticatedUser;
 import com.pitchos.th2.booking.service.BookingWorkflowService;
-import com.pitchos.th2.booking.service.BookingWorkflowService.ApiException;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import org.springframework.http.HttpStatus;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
-import java.time.Instant;
-import java.util.LinkedHashMap;
+import java.net.URI;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/api/v1/bookings")
+@RequestMapping("/api/v1")
+@Tag(name = "Booking API v1 (TH2–TH5)", description = "Dat san, loc don, RBAC, kiem tra quyen so huu va dieu kien huy don")
 public class BookingController {
 
     private final BookingWorkflowService bookingService;
@@ -24,30 +29,70 @@ public class BookingController {
         this.bookingService = bookingService;
     }
 
-    @GetMapping
-    public List<BookingRecord> getAll() {
-        return bookingService.findAll();
+    private AuthenticatedUser currentUser(Authentication auth) {
+        return (AuthenticatedUser) auth.getPrincipal();
     }
 
-    /**
-     * Dat san bong: Booking Service (Consumer) -> goi REST sang Pitch Service (Provider).
-     * Tham so tuy chon ?delayMs=5000 dung de demo Bai 4.2 (Timeout 3s -> 504 Gateway Timeout).
-     */
-    @PostMapping
+    @GetMapping("/bookings")
+    @Operation(summary = "Lay danh sach don dat san (USER chi thay don cua minh; CHUSAN/ADMIN thay toan bo)")
+    public List<BookingRecord> searchBookings(
+            @RequestParam(required = false) Long userId,
+            @RequestParam(required = false) Long pitchId,
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
+            Authentication auth) {
+        AuthenticatedUser user = currentUser(auth);
+        Long effectiveUserId = user.isStaffOrAdmin() ? userId : user.userId();
+        return bookingService.search(effectiveUserId, pitchId, status, date);
+    }
+
+    @GetMapping("/bookings/{id}")
+    @Operation(summary = "Lay chi tiet 1 don dat san (TH5 Ownership Check: USER chi xem duoc don cua chinh minh)")
+    public ResponseEntity<BookingRecord> getById(@PathVariable Long id, Authentication auth) {
+        AuthenticatedUser user = currentUser(auth);
+        return ResponseEntity.ok(bookingService.getByIdForUser(id, user.userId(), user.isStaffOrAdmin()));
+    }
+
+    @GetMapping("/pitches/{pitchId}/bookings")
+    @Operation(summary = "Nested Resource: Lay don dat san cua 1 san bong (USER chi thay don cua minh)")
+    public List<BookingRecord> getBookingsByPitch(@PathVariable Long pitchId, Authentication auth) {
+        AuthenticatedUser user = currentUser(auth);
+        Long effectiveUserId = user.isStaffOrAdmin() ? null : user.userId();
+        return bookingService.search(effectiveUserId, pitchId, null, null);
+    }
+
+    @PostMapping("/bookings")
+    @Operation(summary = "Tao don dat san moi (Lay userId tu JWT, KHONG tin userId client gui len)")
     public ResponseEntity<BookingRecord> create(
             @Valid @RequestBody CreateBookingRequest request,
-            @RequestParam(name = "delayMs", defaultValue = "0") long delayMs) {
-        BookingRecord created = bookingService.createBooking(request, delayMs);
-        return ResponseEntity.status(HttpStatus.CREATED).body(created);
+            @RequestParam(name = "delayMs", defaultValue = "0") long delayMs,
+            @RequestParam(name = "simulateRollback", defaultValue = "false") boolean simulateRollback,
+            Authentication auth) {
+        AuthenticatedUser user = currentUser(auth);
+        // Chong gia mao danh tinh: luon dung userId da xac thuc tu JWT
+        request.setUserId(user.userId());
+        BookingRecord created = bookingService.createBooking(request, delayMs, simulateRollback);
+        return ResponseEntity
+                .created(URI.create("/api/v1/bookings/" + created.getId()))
+                .body(created);
     }
 
-    @ExceptionHandler(ApiException.class)
-    public ResponseEntity<Map<String, Object>> handleApiException(ApiException ex) {
-        Map<String, Object> body = new LinkedHashMap<>();
-        body.put("timestamp", Instant.now().toString());
-        body.put("httpStatus", ex.getHttpStatus().value());
-        body.put("status", ex.getErrorCode());
-        body.put("message", ex.getMessage());
-        return ResponseEntity.status(ex.getHttpStatus()).body(body);
+    @PatchMapping("/bookings/{id}")
+    @PreAuthorize("hasAnyRole('CHUSAN', 'ADMIN')")
+    @Operation(summary = "Duyet / tu choi don dat san (Chi CHUSAN hoac ADMIN)")
+    public ResponseEntity<BookingRecord> patchStatus(
+            @PathVariable Long id,
+            @RequestBody Map<String, String> payload) {
+        String status = payload != null ? payload.get("status") : null;
+        return ResponseEntity.ok(bookingService.updateStatus(id, status));
+    }
+
+    @DeleteMapping("/bookings/{id}")
+    @Operation(summary = "Huy don dat san (Ownership 403 + Dieu kien nghiep vu cho_duyet 400)")
+    public ResponseEntity<Void> cancel(@PathVariable Long id, Authentication auth) {
+        AuthenticatedUser user = currentUser(auth);
+        boolean isAdmin = "ADMIN".equalsIgnoreCase(user.role());
+        bookingService.cancelBooking(id, user.userId(), isAdmin);
+        return ResponseEntity.noContent().build();
     }
 }
