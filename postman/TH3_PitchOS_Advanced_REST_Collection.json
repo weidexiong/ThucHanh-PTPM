@@ -1,0 +1,129 @@
+{
+  "info": {
+    "name": "PitchOS - TH3 Advanced RESTful API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Nhom 1 - CRUD & PATCH",
+      "item": [
+        {
+          "name": "1.1 POST Create Pitch (201 Created + Location)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"San Bong Ha Dong Star (San 5)\",\n  \"pitchType\": \"san_5\",\n  \"pricePerHour\": 350000.00,\n  \"address\": \"So 10 Quang Trung, Ha Dong, Ha Noi\",\n  \"status\": \"hoat_dong\",\n  \"contactPhone\": \"0912345678\"\n}"
+            },
+            "url": "http://localhost:8082/api/v1/pitches"
+          }
+        },
+        {
+          "name": "1.2 GET Pitch by ID=1 (200 OK)",
+          "request": { "method": "GET", "url": "http://localhost:8082/api/v1/pitches/1" }
+        },
+        {
+          "name": "1.3 PUT Full Update Pitch ID=1 (200 OK - Idempotent)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"San Bong Dai Hoc The Thao (San 5)\",\n  \"pitchType\": \"san_5\",\n  \"pricePerHour\": 310000.00,\n  \"address\": \"So 123 Duong Cau Giay, Ha Noi\",\n  \"status\": \"hoat_dong\",\n  \"contactPhone\": \"0901234561\"\n}"
+            },
+            "url": "http://localhost:8082/api/v1/pitches/1"
+          }
+        },
+        {
+          "name": "1.4 PATCH Partial Update Pitch ID=1 (200 OK)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"pricePerHour\": 300000.00\n}" },
+            "url": "http://localhost:8082/api/v1/pitches/1"
+          }
+        },
+        {
+          "name": "1.5 DELETE Pitch ID=8 (204 No Content)",
+          "request": { "method": "DELETE", "url": "http://localhost:8082/api/v1/pitches/8" }
+        }
+      ]
+    },
+    {
+      "name": "Nhom 2 - Search, Filter, Sort, Pagination",
+      "item": [
+        {
+          "name": "2.1 Search by name (My Dinh)",
+          "request": { "method": "GET", "url": "http://localhost:8082/api/v1/pitches?name=My%20Dinh" }
+        },
+        {
+          "name": "2.2 Filter by pitchType & status & price range",
+          "request": { "method": "GET", "url": "http://localhost:8082/api/v1/pitches?pitchType=san_5&status=hoat_dong&minPrice=250000&maxPrice=350000" }
+        },
+        {
+          "name": "2.3 Sort by pricePerHour DESC",
+          "request": { "method": "GET", "url": "http://localhost:8082/api/v1/pitches?sort=pricePerHour,desc" }
+        },
+        {
+          "name": "2.4 Pagination page=0 size=5",
+          "request": { "method": "GET", "url": "http://localhost:8082/api/v1/pitches?page=0&size=5" }
+        },
+        {
+          "name": "2.5 Combined Search + Filter + Sort + Pagination",
+          "request": { "method": "GET", "url": "http://localhost:8082/api/v1/pitches?name=San&status=hoat_dong&sort=pricePerHour,asc&page=0&size=3" }
+        }
+      ]
+    },
+    {
+      "name": "Nhom 3 - Validation & Error Handling (400 / 404 / 409)",
+      "item": [
+        {
+          "name": "3.1 Validation Error - Empty name & invalid phone (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"\",\n  \"pitchType\": \"san_11\",\n  \"pricePerHour\": 1000,\n  \"address\": \"HN\",\n  \"status\": \"unknown\",\n  \"contactPhone\": \"123\"\n}"
+            },
+            "url": "http://localhost:8082/api/v1/pitches"
+          }
+        },
+        {
+          "name": "3.2 Not Found - GET Pitch ID=999999 (404)",
+          "request": { "method": "GET", "url": "http://localhost:8082/api/v1/pitches/999999" }
+        },
+        {
+          "name": "3.3 Conflict - Duplicate Pitch Name (409)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"San Bong Dai Hoc The Thao (San 5)\",\n  \"pitchType\": \"san_5\",\n  \"pricePerHour\": 300000.00,\n  \"address\": \"So 123 Duong Cau Giay, Ha Noi\",\n  \"status\": \"hoat_dong\",\n  \"contactPhone\": \"0901234561\"\n}"
+            },
+            "url": "http://localhost:8082/api/v1/pitches"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Nhom 4 - Versioning v2 & Nested Resource",
+      "item": [
+        {
+          "name": "4.1 API v2 + HATEOAS - GET /api/v2/pitches/1",
+          "request": { "method": "GET", "url": "http://localhost:8082/api/v2/pitches/1" }
+        },
+        {
+          "name": "4.2 Nested Resource - GET /api/v1/pitches/1/bookings (:8083)",
+          "request": { "method": "GET", "url": "http://localhost:8083/api/v1/pitches/1/bookings" }
+        },
+        {
+          "name": "4.3 Filter Bookings by status & date (:8083)",
+          "request": { "method": "GET", "url": "http://localhost:8083/api/v1/bookings?status=cho_duyet&date=2026-10-27" }
+        }
+      ]
+    }
+  ]
+}

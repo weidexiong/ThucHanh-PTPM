@@ -1,0 +1,9 @@
+com\pitchos\th2\auth\controller\AuthController$RegisterRequest.class
+com\pitchos\th2\auth\repository\UserAccountRepository.class
+com\pitchos\th2\auth\entity\UserAccount.class
+com\pitchos\th2\auth\controller\AuthController.class
+com\pitchos\th2\auth\security\SecurityConfig.class
+com\pitchos\th2\auth\controller\AuthController$LoginRequest.class
+com\pitchos\th2\auth\security\SecurityConfig$1.class
+com\pitchos\th2\auth\security\JwtService.class
+com\pitchos\th2\auth\AuthServiceApplication.class

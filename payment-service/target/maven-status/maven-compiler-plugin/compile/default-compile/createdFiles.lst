@@ -1,0 +1,3 @@
+com\pitchos\th2\payment\PaymentServiceApplication.class
+com\pitchos\th2\payment\controller\PaymentController.class
+com\pitchos\th2\payment\controller\PaymentController$PaymentRequest.class
