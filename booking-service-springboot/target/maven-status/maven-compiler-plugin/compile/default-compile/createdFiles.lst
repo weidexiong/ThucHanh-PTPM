@@ -1,0 +1,9 @@
+com\pitchos\th2\booking\BookingServiceApplication.class
+com\pitchos\th2\booking\model\BookingModels$PitchDTO.class
+com\pitchos\th2\booking\service\BookingWorkflowService$ApiException.class
+com\pitchos\th2\booking\config\RestClientConfig.class
+com\pitchos\th2\booking\model\BookingModels$BookingRecord.class
+com\pitchos\th2\booking\model\BookingModels$CreateBookingRequest.class
+com\pitchos\th2\booking\service\BookingWorkflowService.class
+com\pitchos\th2\booking\controller\BookingController.class
+com\pitchos\th2\booking\model\BookingModels.class
